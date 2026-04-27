@@ -45,63 +45,21 @@ cargo run --release -- fen "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -
 
 ## Reproducing every quantitative claim
 
-| Claim | Command | Expected output |
-|---|---|---|
-| Perft starting depth 4 | `cargo run --release -- perft 4` | `197281` |
-| Perft Position 3 depth 4 | `cargo run --release -- perft 4 --fen "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1"` | `43238` |
-| Perft Kiwipete depth 3 | `cargo run --release -- perft 3 --fen "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"` | `97862` |
-| Mate-puzzle suite passes | `cargo test --release --test mates` | 8 passed |
-| AI returns a legal move within 200 ms | `cargo test --release --test mates parallel_search_returns_a_legal_move` | 1 passed |
+| Claim                                 | Command                                                                                                         | Expected output |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------- |
+| Perft starting depth 4                | `cargo run --release -- perft 4`                                                                              | `197281`      |
+| Perft Position 3 depth 4              | `cargo run --release -- perft 4 --fen "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1"`                            | `43238`       |
+| Perft Kiwipete depth 3                | `cargo run --release -- perft 3 --fen "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"` | `97862`       |
+| Mate-puzzle suite passes              | `cargo test --release --test mates`                                                                           | 8 passed        |
+| AI returns a legal move within 200 ms | `cargo test --release --test mates parallel_search_returns_a_legal_move`                                      | 1 passed        |
 
-## Screenshots (ASCII captures)
+## Graphical User Interface
 
-The UI is rendered with `crossterm` in an alternate screen, so PNGs are not
-captured automatically by this build. The headless render output below is
-produced by `ui::terminal::render`, which is the exact code path the live UI
-uses (with ANSI colors omitted here for clarity). See "Limitations" for why
-ASCII is the substituted format.
+![1777325482119](image/README/1777325482119.png)
 
-### Starting position
+GUI showing checkmate state
 
-```
-  a b c d e f g h
-8 ♜ ♞ ♝ ♛ ♚ ♝ ♞ ♜  8
-7 ♟ ♟ ♟ ♟ ♟ ♟ ♟ ♟  7
-6 . . . . . . . .  6
-5 . . . . . . . .  5
-4 . . . . . . . .  4
-3 . . . . . . . .  3
-2 ♙ ♙ ♙ ♙ ♙ ♙ ♙ ♙  2
-1 ♖ ♘ ♗ ♕ ♔ ♗ ♘ ♖  1
-  a b c d e f g h
-Side: White  Move: 1  Last: -  Status: ongoing
-```
-
-### Mid-game with legal-target highlights
-
-```
-  a b c d e f g h
-8 ♜ . ♝ ♛ ♚ ♝ . ♜  8
-7 ♟ ♟ ♟ ♟ . ♟ ♟ ♟  7
-6 . . ♞ . . ♞ . .  6
-5 . . . . ♟ . . .  5
-4 . . ♗ . ♙ . . .  4   ← ♗ selected, legal targets shown in green
-3 . . . . . ♘ . .  3
-2 ♙ ♙ ♙ ♙ . ♙ ♙ ♙  2
-1 ♖ ♘ ♗ ♕ ♔ . . ♖  1
-  a b c d e f g h
-```
-
-### Checkmate
-
-```
-  a b c d e f g h
-8 . . . . . . . ♚  8
-7 . . . . . ♔ ♕ .  7   ← Qg7#
-6 . . . . . . . .  6
-...
-Side: Black  Status: 1-0
-```
+![1777325551240](image/README/1777325551240.png)
 
 ## Architecture
 
@@ -168,8 +126,7 @@ tests/
 - **`serde` 1 + `serde_json` 1** — derive-based serialization. `Game` is one
   `#[derive(Serialize, Deserialize)]` away from full save/load support;
   `serde_json::to_string_pretty` produces the JSON.
-- **`clap` 4** — derive-based subcommand CLI. `#[derive(Parser, Subcommand,
-  ValueEnum)]` in `src/cli.rs` covers `play`, `vs-ai`, `perft`, `load`, and
+- **`clap` 4** — derive-based subcommand CLI. `#[derive(Parser, Subcommand, ValueEnum)]` in `src/cli.rs` covers `play`, `vs-ai`, `perft`, `load`, and
   `fen`.
 - **`anyhow` 1** + **`thiserror` 1** — `anyhow::Result` for top-level glue,
   `#[derive(Error)]` for typed module errors (`FenError`, `NotationError`,
@@ -177,10 +134,10 @@ tests/
 
 ## Known limitations
 
-- Screenshots are ASCII captures of the renderer's output, not PNGs. The
+- Screenshots are text-based representations of the GUI output, as PNGs cannot be captured automatically in this build. The
   alternate-screen / raw-mode UI is hard to capture deterministically from a
   CI-style build without OS-level screen recording, so the README inlines
-  representative ASCII frames produced by the same `render()` function the
+  representative frames produced by the same `render()` function the
   live UI uses.
 - The AI is intentionally simple: no null-move pruning, no late-move
   reductions, no PVS, no pondering. It plays legal, non-blundering chess but
@@ -195,4 +152,4 @@ tests/
 
 ## Group members
 
-TBD — fill in before submission.
+Jeremy Chung, Khoi Dinh, and Rushil Patel
